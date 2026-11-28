@@ -295,6 +295,8 @@ const jiggle = node => {
         case 'Gran':
         case 'Taml':
         case 'Mlym':
+        case 'Mymr':
+        case 'Sinh':
             if(txt === 'e' || txt === 'ē' || txt === 'ê' || 
                txt === 'ai' || txt === 'aî')  {
                 add_at_beginning.unshift(kid);
