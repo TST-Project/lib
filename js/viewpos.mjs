@@ -1,12 +1,14 @@
-const set = function(par,middle) {
+const set = (par,middle) => {
     if(!middle) return;
     const scrollpos = par.scrollTop + middle[0].getBoundingClientRect().top + middle[1] - window.innerHeight/2;
     par.scrollTo(0,scrollpos);
 };
 
-const get = function(par) {
-    /* some elements have a weird top value in diplo mode */
-    const els = par.querySelectorAll('section:not(.teitext) tr, p, div.l');
+const get = par => {
+    // some elements have a weird top value in diplo mode
+    // lg in the apparatus can mess things up
+    const selector = par.querySelector('div.lg.wide') ? 'section:not(.teitext) tr, p, div.lg.wide' : 'section:not(.teitext) tr, p, div.lg';
+    const els = par.querySelectorAll(selector);
     //const els = par.querySelectorAll('#summary,tr,span.milestone,span.lb,span.locus');
     let midEl = null;
     let lastDist;
