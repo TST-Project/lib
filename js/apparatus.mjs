@@ -403,7 +403,7 @@ const unhighlight = (targ,transliterator) => {
   const par = targ.querySelector('.text-block'); // or .edition?
   if(!par) return;
  
-  if(!checkTemps(highlit)) { // no need to do fancy stuff
+  if(checkTemps(highlit) === false) { // no need to do fancy stuff
     for(const h of highlit)
       h.classList.remove('highlit');
     return;
