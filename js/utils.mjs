@@ -72,6 +72,8 @@ const compileImports = async (xsltsheet, relurl) => {
 }
 
 const XSLTransform = async (xsltsheet, doc) => {
+    if(window.xsltPolyfillReady) await window.xsltPolyfillReady();
+
     const xproc = new XSLTProcessor();
     const compiled = await compileImports(xsltsheet);
     xproc.importStylesheet(compiled);
