@@ -10,7 +10,7 @@ const Events = {
             if(!par) par = ee.target;
             var targ = par.closest('[data-anno]');
 
-            if(!targ || !targ.matches(`${targ.tagName.toLowerCase()}:hover`)) return; // need tagname; see https://stackoverflow.com/questions/14795099/pure-javascript-to-check-if-something-has-hover-without-setting-on-mouseover-ou
+            if(!targ || !targ.matches(`${targ.tagName}:hover`)) return; // need tagname; see https://stackoverflow.com/questions/14795099/pure-javascript-to-check-if-something-has-hover-without-setting-on-mouseover-ou
 
             while(targ && targ.hasAttribute('data-anno')) {
                
