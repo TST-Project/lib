@@ -8,6 +8,7 @@
 
 <xsl:template match="x:teiHeader">
     <xsl:element name="section">
+        <xsl:attribute name="data-teiname">teiHeader</xsl:attribute>
         <xsl:call-template name="lang"/>
         <xsl:apply-templates />
     </xsl:element>
