@@ -579,7 +579,7 @@ const renumberNotes = (root = document) => {
     const id = anchor.id;
     const notes = root.querySelectorAll(`.anchored-note[data-target="#${id}"]`);
     anchor.dataset.n = n;
-    anchor.removeAttribute('id');
+    //anchor.removeAttribute('id');
     for(const note of notes) {
       note.dataset.n = n;
       note.removeAttribute('data-target');
