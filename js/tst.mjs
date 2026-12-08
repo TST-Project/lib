@@ -91,8 +91,8 @@ const initRecordContainer = (root = document) => {
 
     initToolTips(recordcontainer);
 
-    cleanLb(recordcontainer);
-    
+    processMarkers(recordcontainer);
+
     // start all texts in diplomatic view
     for(const l of recordcontainer.querySelectorAll('.line-view-icon')) {
         const teitext = l.closest('.teitext');
@@ -236,16 +236,27 @@ const events = {
     }
 };
 
+const isUnnumbered = cl => {
+  for(const val of cl.values())
+    if(val === 'unnumbered' || val === 'renumbered')
+      return true;
+  return false;
+};
 
-const cleanLb = par => {
+const processMarkers = par => {
   let linestart = 1;
   let columnstart = 1;
   for(const tag of par.querySelectorAll('span.milestone, span.pb, span.cb, span.lb')) {
     if(tag.classList.contains('apparatus')) continue;
     if(tag.matches('.milestone, .pb, .cb')) {
       linestart = 1;
-      if(tag.matches('.cb') && tag.classList.contains('unnumbered')) {
+      if(tag.matches('.cb') && isUnnumbered(tag.classList)) {
+        if(tag.dataset.n == `col. ${columnstart}`) {
+          columnstart = columnstart + 1;
+          continue; // skip if already numbered correctly
+        }
         tag.classList.remove('unnumbered');
+        tag.classList.add('renumbered');
         tag.dataset.anno = `column ${columnstart}`;
         tag.dataset.n = `col. ${columnstart}`;
         columnstart = columnstart + 1;
@@ -254,8 +265,13 @@ const cleanLb = par => {
         columnstart = 1;
     }
     else {
-      if(tag.classList.contains('unnumbered')) {
+      if(isUnnumbered(tag.classList)) {
+        if(tag.dataset.n === linestart) {
+          linestart = linestart + 1;
+          continue;
+        }
         tag.classList.remove('unnumbered');
+        tag.classList.add('renumbered');
         tag.dataset.n = linestart;
         tag.dataset.anno = `line ${linestart}`;
         linestart = linestart + 1;
@@ -430,7 +446,8 @@ const TSTViewer = Object.freeze({
     refreshMirador: (mirador, manifest,n,annos) => {_state.mirador = mirador; _state.manifest = manifest; MiradorWrapper.refresh(mirador,manifest,n,annos);},
     jumpToId: MiradorWrapper.jumpToId,
     setAnnotations: MiradorWrapper.setAnnotations,
-    checkParams: checkParams
+    checkParams: checkParams,
+    processMarkers: processMarkers
 });
 
 export { TSTViewer };

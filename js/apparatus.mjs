@@ -576,13 +576,18 @@ const Events = {
 const renumberNotes = (root = document) => {
   let n = 1;
   for(const anchor of root.querySelectorAll('.anchor')) {
+    if(anchor.dataset.n === n) {
+      n = n + 1;
+      continue;
+    }
     const id = anchor.id;
+    if(!id) continue;
     const notes = root.querySelectorAll(`.anchored-note[data-target="#${id}"]`);
     anchor.dataset.n = n;
     //anchor.removeAttribute('id');
     for(const note of notes) {
       note.dataset.n = n;
-      note.removeAttribute('data-target');
+      //note.removeAttribute('data-target');
     }
     n = n + 1;
   }
@@ -644,4 +649,4 @@ class ApparatusViewer {
   } 
 };
 
-export { ApparatusViewer };
+export { ApparatusViewer, renumberNotes };
