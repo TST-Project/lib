@@ -225,21 +225,25 @@
                 <xsl:text> (</xsl:text><xsl:value-of select="@reason"/><xsl:text>)</xsl:text>
             </xsl:if>
         </xsl:attribute>
-        <xsl:apply-templates />
-        <xsl:if test="@corresp">
-          <xsl:variable name="xmlid" select="translate(@corresp,'#','')"/>
-          <xsl:attribute name="id">
-            <xsl:value-of select="$xmlid"/><xsl:text>-supplied</xsl:text>
-          </xsl:attribute>
-          <xsl:apply-templates select="//x:surplus[@xml:id=$xmlid]/node()"/>
-          <xsl:if test="@reason='interpolated'">
-            <xsl:element name="a">
-              <xsl:attribute name="href"><xsl:value-of select="@corresp"/></xsl:attribute>
-              <xsl:attribute name="class">interpolated-icon</xsl:attribute>
-              <xsl:copy-of select="$interpolated-svg"/>
-            </xsl:element>
-      </xsl:if>
-        </xsl:if>
+        <xsl:choose>
+          <xsl:when test="@corresp">
+            <xsl:variable name="xmlid" select="translate(@corresp,'#','')"/>
+            <xsl:attribute name="id">
+              <xsl:value-of select="$xmlid"/><xsl:text>-supplied</xsl:text>
+            </xsl:attribute>
+            <xsl:apply-templates select="//x:surplus[@xml:id=$xmlid]/node()"/>
+            <xsl:if test="@reason='interpolated'">
+              <xsl:element name="a">
+                <xsl:attribute name="href"><xsl:value-of select="@corresp"/></xsl:attribute>
+                <xsl:attribute name="class">interpolated-icon</xsl:attribute>
+                <xsl:copy-of select="$interpolated-svg"/>
+              </xsl:element>
+            </xsl:if>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:apply-templates/>
+          </xsl:otherwise>
+        </xsl:choose>
     </xsl:element>
 </xsl:template>
 
