@@ -7,8 +7,8 @@
 
 <xsl:output method="html" encoding="UTF-8" omit-xml-declaration="yes"/>
 
-<!--xsl:variable name="nativesplit" select="function-available('str:split')"/-->
-<xsl:variable name="nativesplit" select="false()"/>
+<xsl:variable name="nativesplit" select="function-available('str:split')"/>
+<!--xsl:variable name="nativesplit" select="false()"/-->
 
 <xsl:template name="pointersvg">
   <svg width="235.08" height="188" version="1.1" viewBox="0 0 235.08 188" xml:space="preserve" xmlns="http://www.w3.org/2000/svg">
@@ -84,6 +84,7 @@
     <xsl:call-template name="splitwit">
       <xsl:with-param name="mss" select="$nextstr"/>
       <xsl:with-param name="corresp" select="$corresp"/>
+      <xsl:with-param name="rdggrp" select="$rdggrp"/>
     </xsl:call-template>
   </xsl:if>
 </xsl:template>
