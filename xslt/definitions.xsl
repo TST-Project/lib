@@ -110,6 +110,7 @@
     <tst:entry key="bengali">bengali</tst:entry>
     <tst:entry key="bhujimol">bhujimol</tst:entry>
     <tst:entry key="devanagari">devanagari</tst:entry>
+    <tst:entry key="ge'ez">ge'ez</tst:entry>
     <tst:entry key="grantha">grantha</tst:entry>
     <tst:entry key="latin">latin</tst:entry>
     <tst:entry key="malayalam">malayalam</tst:entry>
@@ -195,6 +196,7 @@
     <tst:entry key="zho">Chinese</tst:entry>
     <tst:entry key="eng">English</tst:entry>
     <tst:entry key="fra">French</tst:entry>
+    <tst:entry key="gez">Ge'ez</tst:entry>
     <tst:entry key="deu">German</tst:entry>
     <tst:entry key="guj">Gujarati</tst:entry>
     <tst:entry key="hin">Hindi</tst:entry>
