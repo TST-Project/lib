@@ -154,9 +154,9 @@ const getSanscript = (handDescs,defaultSanscript) => {
 const jiggle = node => {
     if(node.firstChild.nodeType !== 3 && node.lastChild.nodeType !== 3 && !node.firstChild.classList.contains('gap'))
         return;
-    
+
     unjiggle(node);
-    
+
     const [lang,script] = (() => {
         const s = node.lang.split('-');
         return [s[0],s[s.length - 1]];
@@ -794,6 +794,7 @@ const getFeatures = maybearr => {
 };
 
 const Transliterate = class {
+  #state;
   constructor(par) {
     if(!par) par = document.body;
     this.state = {
@@ -888,57 +889,55 @@ const Transliterate = class {
         this.activate();
     }
   }
-    
+
+  #getCached(curnode,parlang) {
+    const cached = cache.get(curnode,this.state.cachedtext);
+    if(curnode.parentNode.classList.contains('originalscript')) {
+      //TODO: also do for sa-Beng, sa-Deva, etc.
+      const fromcode = _global.isoToScript.get(parlang[4]);
+      if(parlang[0] === 'bo')
+        return to.ewts(cached,fromcode);
+      else
+        return to.iast(cached,fromcode);
+    }
+    else
+      return cached;
+  }
   revert(par = this.state.parEl) {
-    const getCached = (curnode,parlang) => {
-        const cached = cache.get(curnode,this.state.cachedtext);
-        if(curnode.parentNode.classList.contains('originalscript')) {
-            //TODO: also do for sa-Beng, sa-Deva, etc.
-            const fromcode = _global.isoToScript.get(parlang[4]);
-            if(parlang[0] === 'bo')
-                return to.ewts(cached,fromcode);
-            else
-                return to.iast(cached,fromcode);
-        }
-        else
-            return cached;
-    };
     const puncs = par.getElementsByClassName('invisible');
     for(const p of puncs) p.classList.remove('off');
 
     const walker = document.createTreeWalker(par,NodeFilter.SHOW_ALL);
     var curnode = walker.currentNode;
     while(curnode) {
-        if(curnode.nodeType === Node.ELEMENT_NODE) {
-            const rev = _global.reverselangs.get(curnode.lang);
-            if(rev) curnode.lang = rev;
+      if(curnode.nodeType === Node.ELEMENT_NODE) {
+        const rev = _global.reverselangs.get(curnode.lang);
+        if(rev) curnode.lang = rev;
+      }
+      else if(curnode.nodeType === Node.TEXT_NODE && curnode.parentNode.lang) {
+        // ignore svgs that have no lang attribute
+        // lang attribute has already been reversed (hence take index 1)
+        const parlang = curnode.parentNode.lang.split('-');
+        const fromLatn = parlang[1];
+        if(fromLatn === 'Latn') {
+          const result = this.#getCached(curnode,parlang);
+          if(result !== undefined) curnode.data = result;
         }
-        else if(curnode.nodeType === Node.TEXT_NODE && curnode.parentNode.lang) {
-            // ignore svgs that have no lang attribute
-            // lang attribute has already been reversed (hence take index 1)
-            const parlang = curnode.parentNode.lang.split('-');
-            const fromLatn = parlang[1];
-            if(fromLatn === 'Latn') {
-                const result = getCached(curnode,parlang);
-                if(result !== undefined) curnode.data = result;
-            }
-        }
-        curnode = walker.nextNode();
+      }
+      curnode = walker.nextNode();
     }
 
     //const subst = par.querySelectorAll('span.subst, span.choice, span.expan');
     const torevert = par.querySelectorAll('.torevert');
     //for(const s of [...subst,...torevert]) {
-    for(const s of torevert) {
-        unjiggle(s);
-    }
+    for(const s of torevert) unjiggle(s);
   }
 
   activate(par = this.state.parEl) {
     const subst = par.querySelectorAll('span.subst, span.choice, span.expan, span.damage');
     for(const s of subst)
-        if(s.lang.startsWith('sa') || s.lang.startsWith('ta') || s.lang.startsWith('pi')) jiggle(s);
-        //TODO: Also other languages?
+      if(/^(?:[st]a|pi)/.test(s.lang)) jiggle(s);
+      //TODO: Also other languages?
 
     convertNums(par);
     // Go through all <pc>-</pc> tags and make them invisible,
@@ -950,46 +949,46 @@ const Transliterate = class {
     const puncs = par.getElementsByClassName('invisible');
     //const puncs = _state.parEl.querySelectorAll(`.invisible[lang=${langcode}]`);
     for(const p of puncs) {
-        if(p.lang === 'en') continue; // en nodes aren't cached
-        //if(p.classList.contains('off')) continue;
-        p.classList.add('off');
-        const prev = p.previousSibling;
-        const next = p.nextSibling;
-        if(prev && (prev.nodeType === Node.TEXT_NODE) &&
-           next && (next.nodeType === Node.TEXT_NODE)) {
-            next.data = prev.data + next.data;
-            prev.data = '';
-        }
+      if(p.lang === 'en') continue; // en nodes aren't cached
+      //if(p.classList.contains('off')) continue;
+      p.classList.add('off');
+      const prev = p.previousSibling;
+      const next = p.nextSibling;
+      //if(prev && (prev.nodeType === Node.TEXT_NODE) && next && (next.nodeType === Node.TEXT_NODE)) {
+      if(prev && next && (prev.nodeType === next.nodeType === Node.TEXT_NODE)) {
+        next.data = prev.data + next.data;
+        prev.data = '';
+      }
     }
-     
+
     const walker = document.createTreeWalker(par,NodeFilter.SHOW_ALL);
     var curnode = walker.currentNode;
     while(curnode) {
-        if(curnode.nodeType === Node.ELEMENT_NODE) {
-            const rev = _global.reverselangs.get(curnode.lang);
-            if(rev) curnode.lang = rev;
+      if(curnode.nodeType === Node.ELEMENT_NODE) {
+        const rev = _global.reverselangs.get(curnode.lang);
+        if(rev) curnode.lang = rev;
+      }
+      else if(curnode.nodeType === Node.TEXT_NODE && curnode.parentNode.lang) {
+        // ignore svgs that have no lang attribute
+        const [lang, script] = curnode.parentNode.lang.split('-');
+        const smush = ['sa','ta','pi'].includes(lang);
+
+        if(_global.availlangs.includes(lang)) {
+          const scriptfunc = to.hasOwnProperty(script) ? to[script] : null;
+
+          let result;
+          // non-HTML tags will have no .dataset (e.g. tagname typos)
+          if(curnode.parentElement.dataset?.hasOwnProperty('glyph'))
+            result = curnode.parentElement.dataset.glyph;
+          else if(curnode.parentElement.classList.contains('originalscript'))
+            result = cache.get(curnode,this.state.cachedtext);
+          else if(scriptfunc)
+            result = scriptfunc(curnode.data,smush,this.state.features);
+
+          if(result !== undefined) curnode.data = result;
         }
-        else if(curnode.nodeType === Node.TEXT_NODE && curnode.parentNode.lang) {
-            // ignore svgs that have no lang attribute
-            const [lang, script] = curnode.parentNode.lang.split('-');
-            const smush = ['sa','ta','pi'].includes(lang);
-
-            if(_global.availlangs.includes(lang)) {
-                const scriptfunc = to.hasOwnProperty(script) ? to[script] : null;
-
-                let result;
-                // non-HTML tags will have no .dataset (e.g. tagname typos)
-                if(curnode.parentElement.dataset?.hasOwnProperty('glyph'))
-                    result = curnode.parentElement.dataset.glyph;
-                else if(curnode.parentElement.classList.contains('originalscript'))
-                    result = cache.get(curnode,this.state.cachedtext);
-                else if(scriptfunc)
-                    result = scriptfunc(curnode.data,smush,this.state.features);
-
-                if(result !== undefined) curnode.data = result;
-            }
-        }
-        curnode = walker.nextNode();
+      }
+      curnode = walker.nextNode();
     }
   }
 
@@ -997,143 +996,120 @@ const Transliterate = class {
     // tag codicological units associated with a script first
     const synchs = this.state.parEl.querySelectorAll('[data-synch]');
     for(const synch of synchs) {
-        synch.lang = synch.lang ? synch.lang : 'en';
-        const units = synch.dataset.synch.split(' ');
-        // decide on a script for Sanskrit
-        const scriptcode = (() => {
-          // if this is a handNote or typeNote element
-          if(synch.classList.contains('record_scripts'))
-              return scriptToIso.get(getSanscript([synch],this.state.defaultSanscript));
-          // otherwise
-          const unitselector = units.map(s => `[data-synch~='${s}']`);
-          const handDescs = [...this.state.parEl.getElementsByClassName('record_scripts')].filter(el => el.matches(unitselector));
-          const script = getSanscript(handDescs,this.state.defaultSanscript) || this.state.defaultSanscript;
-          return scriptToIso.get(script);
-        })();
+      synch.lang = synch.lang ? synch.lang : 'en';
+      const units = synch.dataset.synch.split(' ');
+      // decide on a script for Sanskrit
+      const scriptcode = (() => {
+        // if this is a handNote or typeNote element
+        if(synch.classList.contains('record_scripts'))
+          return scriptToIso.get(getSanscript([synch],this.state.defaultSanscript));
+        // otherwise
+        const unitselector = units.map(s => `[data-synch~='${s}']`);
+        const handDescs = [...this.state.parEl.getElementsByClassName('record_scripts')].filter(el => el.matches(unitselector));
+        const script = getSanscript(handDescs,this.state.defaultSanscript) || this.state.defaultSanscript;
+        return scriptToIso.get(script);
+      })();
 
-        const walker = document.createTreeWalker(synch,NodeFilter.SHOW_ALL);
-        this.prepTextWalker(walker,scriptcode);
+      const walker = document.createTreeWalker(synch,NodeFilter.SHOW_ALL);
+      this.prepTextWalker(walker,scriptcode);
     }
 
     // tag rest of the document; use default script for Sanskrit
     const isodefault = scriptToIso.get(this.state.defaultSanscript);
     const walker = document.createTreeWalker(this.state.parEl,NodeFilter.SHOW_ALL, 
-        { acceptNode(node) { return node.nodeType === Node.ELEMENT_NODE && node.hasAttribute('data-synch') ?
-            NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;} });
+      { acceptNode(node) { 
+          return node.nodeType === Node.ELEMENT_NODE && node.hasAttribute('data-synch') ?
+            NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+        } 
+      }
+    );
     this.prepTextWalker(walker,isodefault);
-};
+  }
 
-/**
- * Prepares the text for transliteration:
- * 1. Tags every element with a lang attribute, 
- * 2. Caches Sanskrit and Tamil text nodes,
- *   a. Hyphenates text,
- *   b. Transliterates ta-Taml text into Latin script.
- *   @param {TreeWalker} walker
- *   @param {String}     scriptcode Sanskrit script in use, e.g. Beng, Deva, etc. If undefined, the default 'Latn' tag is used.
- *   @param {Map}   Map() consisting of node as key and cached text as value
- */
+  /**
+   * Prepares the text for transliteration:
+   * 1. Tags every element with a lang attribute, 
+   * 2. Caches Sanskrit and Tamil text nodes,
+   *   a. Hyphenates text,
+   *   b. Transliterates ta-Taml text into Latin script.
+   *   @param {TreeWalker} walker
+   *   @param {String}     scriptcode Sanskrit script in use, e.g. Beng, Deva, etc. If undefined, the default 'Latn' tag is used.
+   *   @param {Map}   Map() consisting of node as key and cached text as value
+   */
   prepTextWalker(walker,scriptcode) {
     if(!scriptcode) scriptcode = 'Latn';
     let curnode = walker.currentNode;
 
     const getParScript = (curnode) => {
-        const scriptsplit = curnode.parentNode.lang.split('-');
-        if(scriptsplit.length > 1)
-            return scriptsplit.pop();
-        else return null;
+      const scriptsplit = curnode.parentNode.lang.split('-');
+      if(scriptsplit.length > 1)
+        return scriptsplit.pop();
+      else return null;
     };
 
     while(curnode) {
-        if(curnode.nodeType === Node.ELEMENT_NODE) {
-            const curlangattr = curnode.lang;
-            if(!curlangattr) {
-                // lang undefined; copy from parent
-                curnode.lang = curnode.parentNode.lang;
-                // shadowRoot has no classList
-                if(curnode.parentNode.classList?.contains('originalscript'))
-                    curnode.classList.add('originalscript');
-            }
-            else {
-                const [curlang,curscript] = curlangattr.split('-');
-                // TODO: find a better way; also do valapalagilaka and other features
-                if(scriptcode === 'Deva' && this.state.features.has('jainaNagari'))
-                  curnode.dataset.features = 'jainaNagari';
-                /*
-                if(curlang === 'ta') {
-                    if(!curscript) {
-                        // assume Madras Lexicon transliteration
-                        curnode.lang = 'ta-Latn-t-ta-Taml';
-                    }
-                    // Tamil in Tamil script
-                    else if(curscript === 'Taml') {
-                        curnode.classList.add('originalscript');
-                        curnode.lang = 'ta-Latn-t-ta-Taml';
-                    }
-                    // Tamil in other scripts?
-                }
-                else if(curlang === 'bo') {
-                    curnode.lang = 'bo-Latn-t-bo-Tibt';
-                    if(curscript === 'Tibt')
-                        curnode.classList.add('originalscript');
-                }
-                else if(curlang === 'si') {
-                    curnode.lang = 'si-Latn-t-si-Sinh';
-                    if(curscript === 'Sinh')
-                        curnode.classList.add('originalscript');
-                }
-                else if(curlang === 'sa' || 
-                        curlang === 'pi' ||
-                        curlang === 'ml' ||
-                        // TODO: add Telugu, etc.
-                        _global.hindic.indexOf(curlang) !== -1) {
-                */
-                if(_global.availlangs.includes(curlang)) {
-                    // case 1: sa-XXXX
-                    // case 2: sa
-                    // case 3: sa-Latn[-t-sa-XXXX]
-                    if(curscript && curscript !== 'Latn') {
-                        // Sanskrit(/Hindi/Marathi/etc.) written in a specific script
-                        curnode.lang = `${curlang}-Latn-t-${curlang}-${curscript}`;
-                        curnode.classList.add('originalscript');
-                    }
-                    else if(curlangattr === curlang) {
-                        // no script specified, assume IAST transliteration
-                        // case 1: script is specified by parent or parameter
-                            // could be a 'hi-Deva' parent, with 'sa' child === 'sa-Deva'
-                        const parscript = getParScript(curnode);
-
-                        let scriptappend = parscript || scriptcode;
-                        
-                        // if language is unqualified 'ta'
-                        if(curlang === 'ta')
-                            scriptappend = 'Taml';
-
-                        // if language is unqualified 'sa' and script is 'Taml', switch to 'Gran'
-                        if(curlang === 'sa' && scriptappend && scriptappend.endsWith('Taml'))
-                            scriptappend = 'Gran';
-
-                        curnode.lang = scriptappend !== 'Latn' ? 
-                            `${curlang}-Latn-t-${curlang}-${scriptappend}`:
-                        // case 2: script not specified at all
-                            `${curlang}-Latn`;
-                    }
-                    // case 3: no change
-                }
-                // unknown language (not ta, sa, hi, mr, etc.)
-            }
+      if(curnode.nodeType === Node.ELEMENT_NODE) {
+        const curlangattr = curnode.lang;
+        if(!curlangattr) {
+          // lang undefined; copy from parent
+          curnode.lang = curnode.parentNode.lang;
+          // shadowRoot has no classList
+          if(curnode.parentNode.classList?.contains('originalscript'))
+            curnode.classList.add('originalscript');
         }
-        else if(curnode.nodeType === Node.TEXT_NODE) {
-            const curlang = curnode.parentNode.lang.split('-')[0];
-            if(_global.availlangs.includes(curlang)) {
-                curnode.data = cache.set(curnode,this.state.cachedtext);
-            }
+        else {
+          const [curlang,curscript] = curlangattr.split('-');
+          // TODO: find a better way; also do valapalagilaka and other features
+          if(scriptcode === 'Deva' && this.state.features.has('jainaNagari'))
+            curnode.dataset.features = 'jainaNagari';
+
+          // unknown language (not ta, sa, hi, mr, etc.)
+          if(!_global.availlangs.includes(curlang)) {
+            curnode = walker.nextNode();
+            continue;
+          }
+
+          // case 1: sa-XXXX (not Latn)
+          // case 2: sa
+          // case 3: sa-Latn[-t-sa-XXXX]
+          if(curscript && curscript !== 'Latn') {
+              // Sanskrit(/Hindi/Marathi/etc.) written in a specific script
+              curnode.lang = `${curlang}-Latn-t-${curlang}-${curscript}`;
+              curnode.classList.add('originalscript');
+          }
+          else if(curlangattr === curlang) {
+            // no script specified, assume IAST transliteration
+            // case 2a: script is specified by parent or parameter
+            // could be a 'hi-Deva' parent, with 'sa' child === 'sa-Deva'
+            const parscript = getParScript(curnode);
+
+            let scriptappend = parscript || scriptcode;
+
+            // if language is unqualified 'ta'
+            if(curlang === 'ta') scriptappend = 'Taml';
+
+            // if language is unqualified 'sa' and script is 'Taml', switch to 'Gran'
+            if(curlang === 'sa' && scriptappend && scriptappend.endsWith('Taml'))
+              scriptappend = 'Gran';
+
+            curnode.lang = scriptappend !== 'Latn' ? 
+              `${curlang}-Latn-t-${curlang}-${scriptappend}`:
+              // case 2b: script not specified at all
+              `${curlang}-Latn`;
+          }
+          // case 3: no change
         }
-        curnode = walker.nextNode();
+      }
+      else if(curnode.nodeType === Node.TEXT_NODE) {
+        const curlang = curnode.parentNode.lang.split('-')[0];
+        if(_global.availlangs.includes(curlang))
+          curnode.data = cache.set(curnode,this.state.cachedtext);
+      }
+      curnode = walker.nextNode();
     }
-}
+  }
 
-};
+}; // end of Transliterate
 
 const scripts = () => _global.scriptnames;
 
