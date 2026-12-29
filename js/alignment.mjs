@@ -98,7 +98,7 @@ const replaceHeaders = (rootdoc,doc) => {
 const rearrangeWits = (htmldoc, xmldoc) => {
   const listWit = htmldoc.querySelector('div.listWit');
   if(!listWit) return;
-  const ids = [...listWit.querySelectorAll('.witness')].map(w => w.id);
+  const ids = [...listWit.querySelectorAll('.witness')].map(w => w.dataset.id);
   const teiCorpus = xmldoc.querySelector('teiCorpus');
   for(const id of ids) {
     const tei = xmldoc.querySelector(`TEI[n="${id}"]`);

@@ -75,8 +75,9 @@ const Events = {
 const ToolTip = {
     make: function(e,targ,touch=false) {
         const doc = targ.getRootNode();
+        const listWit = doc.querySelector('.listWit');
         const toolText = targ.classList.contains('msid') ?
-          doc.getElementById(targ.dataset.id).querySelector(':scope > .expan')?.cloneNode(true) :
+          listWit.querySelector(`[data-id="${targ.dataset.id}"]`).querySelector(':scope > .expan')?.cloneNode(true) :
           targ.dataset.anno || targ.querySelector(':scope > .anno-inline')?.cloneNode(true);
         if(!toolText) return;
 
