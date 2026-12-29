@@ -166,7 +166,12 @@
 <xsl:template match="x:witness">
   <xsl:element name="div">
     <xsl:attribute name="class">witness</xsl:attribute>
-    <xsl:attribute name="data-id"><xsl:value-of select="@xml:id"/></xsl:attribute>
+    <xsl:if test="@xml:id">
+      <xsl:attribute name="data-id"><xsl:value-of select="@xml:id"/></xsl:attribute>
+    </xsl:if>
+    <xsl:if test="@n">
+      <xsl:attribute name="data-n"><xsl:value-of select="@n"/></xsl:attribute>
+    </xsl:if>
     <xsl:element name="span">
       <xsl:attribute name="class">msid</xsl:attribute>
       <xsl:apply-templates select="x:abbr/node()"/>
