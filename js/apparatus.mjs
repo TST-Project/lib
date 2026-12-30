@@ -528,8 +528,7 @@ const restoreReading = (par,appviewer) => {
 const Events = { 
   docMouseover(appviewer,e) {
     const root = e.target.getRootNode();
-
-    if(!root.getSelection().isCollapsed) return;
+    if(root.getSelection().isCollapsed === false) return;
 
     const lem_inline = e.target.closest('.lem-inline');
     if(lem_inline) {
@@ -591,7 +590,8 @@ const Events = {
   },
 
   docMouseout(appviewer,e) {
-    if(!window.getSelection().isCollapsed) return;
+    if(e.target.getRootNode().getSelection().isCollapsed === false) return;
+
     if(e.target.closest('.lem, .lem-inline'))
         unhighlight(e.target,appviewer.transliterator);
   },
