@@ -111,7 +111,7 @@ const initRecordContainer = (root = document) => {
     }
 
 
-    if(document.querySelector('.app, .teitext.edition')) {
+    if(root.querySelector('.app, .teitext.edition')) {
       const appviewer = new ApparatusViewer(recordcontainer);
       const transliterator = new Transliterate(recordcontainer);
       appviewer.setTransliterator(transliterator);

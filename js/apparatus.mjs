@@ -527,14 +527,15 @@ const restoreReading = (par,appviewer) => {
 
 const Events = { 
   docMouseover(appviewer,e) {
-    if(!window.getSelection().isCollapsed) return;
+    const root = e.target.getRootNode();
+
+    if(!root.getSelection().isCollapsed) return;
 
     const lem_inline = e.target.closest('.lem-inline');
     if(lem_inline) {
       highlight.inline(appviewer,lem_inline);
       return;
     }
-    const root = e.target.getRootNode();
     const msid = e.target.closest('.mshover');
     if(msid) {
       clearTimeout(appviewer.state.switchReadingTimeout);
@@ -597,11 +598,12 @@ const Events = {
   docClick(appviewer,e) {
     const msid = e.target.closest('.mshover');
     if(msid) restoreReading.bind(null,msid,appviewer);
+    const root = e.target.getRootNode();
 
-    if(window.getSelection().isCollapsed) {
+    if(root.getSelection().isCollapsed) {
       // if you click on the selected text to dismiss it, then mouseUp fires with the selection
       // intact; so the two lines below are needed to remove the posapp box
-      const posapp = e.target.getRootNode().querySelector('#posapp');
+      const posapp = root.querySelector('#posapp');
       if(posapp) posapp.remove();
 
       for(const highlit of appviewer.state.root.querySelectorAll('.highlit')) {
