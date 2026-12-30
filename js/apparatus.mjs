@@ -1,4 +1,4 @@
-const nextSibling = (node) => {
+const nextSibling = node => {
     let start = node;
     while(start) {
         const sib = start.nextSibling;
@@ -54,10 +54,10 @@ const countpos = (str, pos) => {
     return str.length;
 };
 
-const findEls = (range) => {
-    const container = range.cloneContents();
-    if(container.firstElementChild) return true;
-    return false;
+const findEls = range => {
+  const container = range.cloneContents();
+  if(container.firstElementChild) return true;
+  return false;
 };
 
 const getIgnoreTags = par => {
@@ -76,73 +76,73 @@ const delayedScrollIntoView = (target,listentarget,scrolltimeout) => {
     listentarget.addEventListener('mouseleave',() => clearTimeout(scrolltimeout),{once: true});
 };
 
-const highlight = {
-    inline(appviewer,targ) {
-        const par = targ.closest('div.text-block');
-        if(!par) return;
-        if(par.classList.contains('nolemmata')) return;
-        // TODO: deprecate lem-anchor
-        const leftsel = targ.closest('.lem-anchor') ?
-            '.lem-anchor' :
-                '.lem-inline:not(.lem-following, .lem-anchor)';
-        const rightsel = targ.closest('.lem-anchor') ? 
-            '.lem-anchor' :
-            ':scope > .app > .lem .rdg-text';
+const highlight = {};
 
-        if(targ.dataset.hasOwnProperty('lemmaId')) {
-            const lemmaId = targ.dataset.lemmaId;
-            const others = [...par.querySelectorAll(`.lem-inline[data-lemma-id="${lemmaId}"]`)];
-            for(const other of others)
-                other.classList.add('highlit');
-            if(targ.classList.contains('lem-following'))
-                targ = others[0];
-        }
-        const allleft = [...par.querySelectorAll(leftsel)];
-        const pos = allleft.indexOf(targ);
-        const right = par.parentElement.querySelector('.apparatus-block');
-        const allright = right.querySelectorAll(rightsel);
-        const el = allright[pos];
-        el.classList.add('highlit');
-        delayedScrollIntoView(el,targ,appviewer.state.scrollTimeout);
-    },
-    apparatus(appviewer,targ) {
-        const par = targ.closest('div.apparatus-block');
-        if(!par) return;
+highlight.inline = (appviewer,targ) => {
+  const par = targ.closest('div.text-block');
+  if(!par) return;
+  if(par.classList.contains('nolemmata')) return;
+  // TODO: deprecate lem-anchor
+  const leftsel = targ.closest('.lem-anchor') ?
+    '.lem-anchor' :
+    '.lem-inline:not(.lem-following, .lem-anchor)';
+  const rightsel = targ.closest('.lem-anchor') ? 
+    '.lem-anchor' :
+    ':scope > .app > .lem .rdg-text';
 
-        // TODO: deprecate lem-anchor
-        const leftsel = targ.closest('.lem-anchor') ?
-          '.lem-anchor' :
-                '.lem-inline:not(.lem-following, .lem-anchor)';
-        const rightsel = targ.closest('.lem-anchor') ? 
-          '.lem-anchor' :
-          ':scope > .app > .lem:not(.lem-anchor)';
+  if(targ.dataset.hasOwnProperty('lemmaId')) {
+    const lemmaId = targ.dataset.lemmaId;
+    const others = [...par.querySelectorAll(`.lem-inline[data-lemma-id="${lemmaId}"]`)];
+    for(const other of others)
+      other.classList.add('highlit');
+    if(targ.classList.contains('lem-following'))
+      targ = others[0];
+  }
+  const allleft = [...par.querySelectorAll(leftsel)];
+  const pos = allleft.indexOf(targ);
+  const right = par.parentElement.querySelector('.apparatus-block');
+  const allright = right.querySelectorAll(rightsel);
+  const el = allright[pos];
+  el.classList.add('highlit');
+  delayedScrollIntoView(el,targ,appviewer.state.scrollTimeout);
+};
 
-        const root = par.getRootNode();
-        const left = par.parentElement.querySelector('.text-block'); // or .edition?
-        if(targ.dataset.loc) {
-            const ignoretags = getIgnoreTags(par);
-            if(root.getElementById('transbutton').lang === 'en') {
-                appviewer.transliterator.revert(left);
-            }
-            const els = highlightCoords(targ,left,ignoretags);
-            const el = Array.isArray(els[0]) ? els[0][0] : els[0];
-            delayedScrollIntoView(el,targ,appviewer.state.scrollTimeout);
-            if(root.getElementById('transbutton').lang === 'en') {
-                appviewer.transliterator.refreshCache(left);
-                appviewer.transliterator.activate(left);
-            }
-        }
-        else {
-            const allright = [...par.querySelectorAll(rightsel)];
-            const pos = allright.indexOf(targ);
-            const allleft = left.querySelectorAll(leftsel);
-            if(allleft.length !== 0) {
-               const el = allleft[pos];
-               el.classList.add('highlit');
-               delayedScrollIntoView(el,targ,appviewer.state.scrollTimeout);
-            }
-        }
-    },
+highlight.apparatus = (appviewer,targ) => {
+  const par = targ.closest('div.apparatus-block');
+  if(!par) return;
+
+  // TODO: deprecate lem-anchor
+  const leftsel = targ.closest('.lem-anchor') ?
+    '.lem-anchor' :
+    '.lem-inline:not(.lem-following, .lem-anchor)';
+  const rightsel = targ.closest('.lem-anchor') ? 
+    '.lem-anchor' :
+    ':scope > .app > .lem:not(.lem-anchor)';
+
+  const root = par.getRootNode();
+  const left = par.parentElement.querySelector('.text-block'); // or .edition?
+  if(targ.dataset.loc) {
+    const ignoretags = getIgnoreTags(par);
+    if(root.getElementById('transbutton').lang === 'en')
+      appviewer.transliterator.revert(left);
+    const els = highlightCoords(targ,left,ignoretags);
+    const el = Array.isArray(els[0]) ? els[0][0] : els[0];
+    delayedScrollIntoView(el,targ,appviewer.state.scrollTimeout);
+    if(root.getElementById('transbutton').lang === 'en') {
+      appviewer.transliterator.refreshCache(left);
+      appviewer.transliterator.activate(left);
+    }
+  }
+  else {
+    const allright = [...par.querySelectorAll(rightsel)];
+    const pos = allright.indexOf(targ);
+    const allleft = left.querySelectorAll(leftsel);
+    if(allleft.length !== 0) {
+      const el = allleft[pos];
+      el.classList.add('highlit');
+      delayedScrollIntoView(el,targ,appviewer.state.scrollTimeout);
+    }
+  }
 };
 
 /**
@@ -219,11 +219,11 @@ const rangesFromCoords = (positions, target, ignoretags=new Set()) => {
                 continue;
             }
         }
-        
+
         else if(cur.nodeType === 3) {
             const nodecount = cur.data.trim().replaceAll(/[\s\u00AD]/g,'').length;
             const end = start + nodecount;
-            
+
             const done = checkNode(start,end,cur);
             if(done) break;
 
@@ -235,6 +235,62 @@ const rangesFromCoords = (positions, target, ignoretags=new Set()) => {
     //if(range.collapsed) range.setEnd(last,last.data.length);
     // shouldn't need this
     return retRanges;
+};
+
+const cleanSpacesAndHyphens = str => str.replaceAll(/[\s\u00AD]/g,'');
+
+const cleanString = (node, ignoretags=new Set()) => {
+  const clone = node instanceof Range ? node.cloneContents() : node.cloneNode(true);
+  const selector = '.ignored ' + [...ignoretags].map(t => `[data-teiname="${t}"]`).join(' ');
+  for(const tag of clone.querySelectorAll(selector))
+    tag.parentNode.removeChild(tag);
+
+  const ret = cleanSpacesAndHyphens(clone.textContent);
+  return ret;
+};
+
+const coordsFromRange = (range, target, ignoretags=new Set()) => {
+  const realNextSibling = (walker) => {
+    let cur = walker.currentNode;
+    while(cur) {
+      const sib = walker.nextSibling();
+      if(sib) return sib;
+      cur = walker.parentNode();
+    }
+    return null;
+  };
+
+  const rangelen = cleanString(range).length;
+
+  const walker = document.createTreeWalker(target,NodeFilter.SHOW_ALL, { acceptNode() {return NodeFilter.FILTER_ACCEPT;}});
+  let start = 0;
+  let started = false;
+  let cur = walker.nextNode();
+  while(cur) {
+    if(cur.nodeType === 1) {
+      if(cur.classList.contains('choiceseg') && 
+       cur !== cur.parentNode.firstChild) {
+        cur = realNextSibling(walker);
+        continue;
+      }
+      if(cur.classList.contains('ignored') || ignoretags.has(cur.dataset.teiname)) {
+        cur = realNextSibling(walker);
+        continue;
+      }
+    }
+
+    else if(cur.nodeType === 3) {
+      const nodecount = cleanSpacesAndHyphens(cur.data).length;
+      if(cur === range.startContainer) {
+        const selstart = start + cleanSpacesAndHyphens(cur.data.slice(0, range.startOffset)).length;
+        return {start: selstart, end: selstart + rangelen};
+      }
+      start = start + nodecount;
+    }
+    cur = walker.nextNode();
+  }
+  // shouldn't need this
+  return {start: start, end: rangelen};
 };
 
 const highlightrange = (range,classname = 'highlit temporary') => {
@@ -356,8 +412,8 @@ const highlightRanges = (ranges, target, highlightfn) => {
           textRange.setEnd(start,start.length);
           toHighlight.push(textRange);
       }
-      
-      const getNextNode = (n) => n.firstChild || nextSibling(n);
+
+      const getNextNode = n => n.firstChild || nextSibling(n);
 
       for(let node = getNextNode(start); node !== end; node = getNextNode(node)) {
           if(node.nodeType === 3 && !wrongSeg(node)) {
@@ -470,106 +526,249 @@ const restoreReading = (par,appviewer) => {
 };
 
 const Events = { 
-    docMouseover(appviewer,e) {
-        const lem_inline = e.target.closest('.lem-inline');
-        if(lem_inline) {
-            highlight.inline(appviewer,lem_inline);
-            return;
-        }
-        const root = e.target.getRootNode();
-        const msid = e.target.closest('.mshover');
-        if(msid) {
-            clearTimeout(appviewer.state.switchReadingTimeout);
-            appviewer.state.switchReadingTimeout = setTimeout(() => {
-                switchReading(msid);
-            },350);
-            msid.addEventListener('mouseleave',restoreReading.bind(null,msid,appviewer),{once: true});
-        }
-        const lem = e.target.closest('.rdg-text')?.closest('.lem');
-        if(lem) {
-            highlight.apparatus(appviewer,lem);
-            return;
-        }
-        // TODO: deprecate lem-anchor
-        const lem_anchor = e.target.closest('.lem.lem-anchor');
-        if(lem_anchor) {
-            highlight.apparatus(appviewer,lem_anchor);
-            return;
-        }
-        const anchor = e.target.closest('.anchor');
-        if(anchor) {
+  docMouseover(appviewer,e) {
+    if(!window.getSelection().isCollapsed) return;
 
-            const idnotes = root.querySelectorAll(`[data-target='#${anchor.id}']`);
-            const numnotes = anchor.closest('.wide').querySelectorAll(`.anchored-note[data-n='${anchor.dataset.n}']`);
-            const notes = [...idnotes,...numnotes];
-            if(notes.length > 0) {
-              for(const note of notes) {
-                anchor.classList.add('highlit');
-                note.classList.add('highlit');
-                anchor.addEventListener('mouseout',() => {
-                    anchor.classList.remove('highlit');
-                    note.classList.remove('highlit');
-                },{once: true});
-                delayedScrollIntoView(note,anchor,appviewer.state.scrollTimeout);
-              }
-          }
-        }
-
-        const note = e.target.closest('.anchored-note');
-        if(note) {
-            const anchor = note.dataset.target ? root.getElementById(note.dataset.target.replace(/^#/,'')) : note.closest('.wide').querySelector(`.anchor[data-n='${note.dataset.n}']`);;
-            if(anchor) {
-                anchor.classList.add('highlit');
-                note.classList.add('highlit');
-                note.addEventListener('mouseout',() => {
-                    anchor.classList.remove('highlit');
-                    note.classList.remove('highlit');
-                },{once: true});
-                delayedScrollIntoView(anchor,note);
-            }
-        }
-    },
-
-    docMouseout(appviewer,e) {
-        if(e.target.closest('.lem') ||
-           e.target.closest('.lem-inline'))
-            unhighlight(e.target,appviewer.transliterator);
-    },
-    docClick(appviewer,e) {
-        const msid = e.target.closest('.mshover');
-        if(msid) restoreReading.bind(null,msid,appviewer);
-    },
-    toggleApparatus(e) {
-        const root = e.target.getRootNode();
-        const apparatussvg = root.getElementById('apparatussvg');
-        const translationsvg = root.getElementById('translationsvg');
-        const apparati = root.querySelectorAll('.apparatus-block');
-
-        if(!translationsvg.checkVisibility()) {
-            for(const apparatus of apparati) {
-                //apparatus.previousElementSibling.style.width = '60%';
-                apparatus.parentNode.querySelector('.edition').classList.remove('nolemmata');
-                const translation = apparatus.parentNode.querySelector('.translation');
-                if(translation) translation.classList.add('hidden');
-                apparatus.classList.remove('hidden');
-            }
-            apparatussvg.style.display = 'none';
-            translationsvg.style.display = 'block';
-            translationsvg.parentNode.dataset.anno = 'translation';
-        }
-        else {
-            for(const apparatus of apparati) {
-                //apparatus.previousElementSibling.style.width = 'unset';
-                apparatus.parentNode.querySelector('.edition').classList.add('nolemmata');
-                const translation = apparatus.parentNode.querySelector('.translation');
-                if(translation) translation.classList.remove('hidden');
-                apparatus.classList.add('hidden');
-            }
-            translationsvg.style.display = 'none';
-            apparatussvg.style.display = 'block';
-            translationsvg.parentNode.dataset.anno = 'apparatus of variants';
-        }
+    const lem_inline = e.target.closest('.lem-inline');
+    if(lem_inline) {
+      highlight.inline(appviewer,lem_inline);
+      return;
     }
+    const root = e.target.getRootNode();
+    const msid = e.target.closest('.mshover');
+    if(msid) {
+      clearTimeout(appviewer.state.switchReadingTimeout);
+      appviewer.state.switchReadingTimeout = setTimeout(() => {
+        switchReading(msid);
+      },350);
+      msid.addEventListener('mouseleave',restoreReading.bind(null,msid,appviewer),{once: true});
+    }
+    const lem = e.target.closest('.rdg-text')?.closest('.lem');
+    if(lem) {
+      highlight.apparatus(appviewer,lem);
+      return;
+    }
+    // TODO: deprecate lem-anchor
+    const lem_anchor = e.target.closest('.lem.lem-anchor');
+    if(lem_anchor) {
+      highlight.apparatus(appviewer,lem_anchor);
+      return;
+    }
+    const anchor = e.target.closest('.anchor');
+    if(anchor) {
+      const idnotes = root.querySelectorAll(`[data-target='#${anchor.id}']`);
+      const numnotes = anchor.closest('.wide').querySelectorAll(`.anchored-note[data-n='${anchor.dataset.n}']`);
+      const notes = [...idnotes,...numnotes];
+      if(notes.length > 0) {
+        for(const note of notes) {
+          anchor.classList.add('highlit');
+          note.classList.add('highlit');
+          anchor.addEventListener('mouseout',() => {
+            anchor.classList.remove('highlit');
+            note.classList.remove('highlit');
+          },{once: true});
+          delayedScrollIntoView(note,anchor,appviewer.state.scrollTimeout);
+        }
+      }
+    }
+
+    const note = e.target.closest('.anchored-note');
+    if(note) {
+      const anchor = note.dataset.target ? 
+        root.getElementById(note.dataset.target.replace(/^#/,'')) : 
+        note.closest('.wide').querySelector(`.anchor[data-n='${note.dataset.n}']`);;
+      if(anchor) {
+        anchor.classList.add('highlit');
+        note.classList.add('highlit');
+        note.addEventListener('mouseout',() => {
+          anchor.classList.remove('highlit');
+          note.classList.remove('highlit');
+        },{once: true});
+        delayedScrollIntoView(anchor,note);
+      }
+    }
+  },
+
+  docMouseout(appviewer,e) {
+    if(!window.getSelection().isCollapsed) return;
+    if(e.target.closest('.lem, .lem-inline'))
+        unhighlight(e.target,appviewer.transliterator);
+  },
+  docClick(appviewer,e) {
+    const msid = e.target.closest('.mshover');
+    if(msid) restoreReading.bind(null,msid,appviewer);
+
+    if(window.getSelection().isCollapsed) {
+      // if you click on the selected text to dismiss it, then mouseUp fires with the selection
+      // intact; so the two lines below are needed to remove the posapp box
+      const posapp = e.target.getRootNode().querySelector('#posapp');
+      if(posapp) posapp.remove();
+
+      for(const highlit of appviewer.state.root.querySelectorAll('.highlit')) {
+        const lem = highlit.closest('.lem, .lem-inline');
+        if(lem)
+          unhighlight(lem, appviewer.transliterator);
+      }
+    }
+  },
+  toggleApparatus(e) {
+    const root = e.target.getRootNode();
+    const apparatussvg = root.getElementById('apparatussvg');
+    const translationsvg = root.getElementById('translationsvg');
+    const apparati = root.querySelectorAll('.apparatus-block');
+
+    if(!translationsvg.checkVisibility()) {
+      for(const apparatus of apparati) {
+        //apparatus.previousElementSibling.style.width = '60%';
+        apparatus.parentNode.querySelector('.edition').classList.remove('nolemmata');
+        const translation = apparatus.parentNode.querySelector('.translation');
+        if(translation) translation.classList.add('hidden');
+        apparatus.classList.remove('hidden');
+      }
+      apparatussvg.style.display = 'none';
+      translationsvg.style.display = 'block';
+      translationsvg.parentNode.dataset.anno = 'translation';
+    }
+    else {
+      for(const apparatus of apparati) {
+        //apparatus.previousElementSibling.style.width = 'unset';
+        apparatus.parentNode.querySelector('.edition').classList.add('nolemmata');
+        const translation = apparatus.parentNode.querySelector('.translation');
+        if(translation) translation.classList.remove('hidden');
+        apparatus.classList.add('hidden');
+      }
+      translationsvg.style.display = 'none';
+      apparatussvg.style.display = 'block';
+      translationsvg.parentNode.dataset.anno = 'apparatus of variants';
+    }
+  },
+  
+  textMousedown(e) {
+    const posapp = e.target.getRootNode().querySelector('#posapp');
+    if(posapp) posapp.remove();
+  },
+  textMouseup(appviewer,teitext,e) {
+    const root = e.target.getRootNode();
+    const sel = findSelection(root);
+    if(sel === false) return;
+
+  
+    const transbutton = root.querySelector('#transbutton');
+    if(transbutton.style.display === 'none' || transbutton.textContent === 'A') return;
+
+    const app = sel.target.parentNode.querySelector('.apparatus-block');
+    if(!app || app.classList.contains('hidden')) return;
+
+    const ignoretags = new Set();
+    for(const t of app.querySelectorAll('.ignoredtags .tagselector'))
+      ignoretags.add(t);
+
+    const coords = coordsFromRange(sel.range,sel.target,new Set(ignoretags));
+
+    const lems = selectVariantsFromCoords(coords,app);
+    if(lems.length === 0) return;
+
+    const edsiglum = teitext.dataset.corresp;
+    const posapp = getPosApp(lems,edsiglum,e.target.getRootNode().querySelector('.listWit'));
+    const selclone = sel.range.cloneRange();
+    selclone.collapse(true)
+    const selbox = selclone.getBoundingClientRect();
+
+    const appbox = document.createElement('div');
+    appbox.id = 'posapp';
+
+    const pointer = app.querySelector('a.alignment-pointer').cloneNode(true);
+    pointer.querySelector('svg').setAttribute('style','stroke: white !important');
+    pointer.style.marginLeft = '0.5em';
+    pointer.dataset.edsiglum = edsiglum;
+    pointer.dataset.start = coords.start;
+    pointer.dataset.end = coords.end;
+
+    appbox.append(...posapp, pointer);
+    root.querySelector('#recordcontainer').appendChild(appbox);
+    appbox.animate([{opacity: 0}, {opacity: 1, easing: 'ease-in'}],200);
+    appbox.style.top = (selbox.top - appbox.clientHeight - 5) + 'px';
+    appbox.style.left = selbox.left + 'px';
+  }
+};
+
+const getPosApp = (lems,edsiglum,listWit) => {
+  const lemwits = new Set();
+  const varwits = new Set();
+
+  for(const lem of lems) {
+    const lemsigla = lem.querySelectorAll('.msid');
+    for(const siglum of lemsigla)
+      lemwits.add(siglum.dataset.id);
+
+    const rdgsigla = lem.closest('.app').querySelector('.rdgs').querySelectorAll('.msid');
+    for(const siglum of rdgsigla)
+      varwits.add(siglum.dataset.id);
+  }
+  for(const wit of varwits) {
+    lemwits.delete(wit);
+    const witel = listWit.querySelector(`[data-id="${wit}"]`);
+    const datan = witel.dataset.n;
+    // if varwits has Xpc, delete Xpc and X in lemwits and add Xac, and vice versa
+    if(datan === 'pc' || datan === 'ac') {
+      const par = witel.parentNode.closest('.witness');
+      lemwits.delete(par.dataset.id);
+
+      const sel = datan === 'pc' ? 'ac' : 'pc';
+      const toadd = witel.parentNode.querySelector(`[data-n="${sel}"]`).dataset.id;
+      if(!varwits.has(toadd)) lemwits.add(toadd);
+    }
+
+    // TODO: if siglum is part of a collective, delete collective and add neighbours
+
+    // if collective siglum is in varwits, delete subsigla
+    if(datan === 'collective') {
+      for(const subwit of witel.querySelectorAll('.witness'))
+        lemwits.delete(subwit.dataset.id);
+    }
+
+    // if varwits has X, delete Xac and Xpc in lemwits
+    const acpcchildren = witel.querySelectorAll(':scope > .listWit > [data-n="ac"], :scope > .listWit > [data-n="pc"]');
+    for(const child of acpcchildren)
+      lemwits.delete(child.dataset.id);
+    // check subwits?
+  }
+  const idorder = [...listWit.querySelectorAll('.witness')].map(w => w.dataset.id);
+  
+  const reordered = [edsiglum];
+  for(const id of idorder)
+    if(lemwits.has(id)) reordered.push(id);
+
+  return reordered.map(w => listWit.querySelector(`[data-id="${w}"]`)?.querySelector('.msid').cloneNode(true) || w);
+};
+
+const selectVariantsFromCoords = (coords, app) => {
+  const ret = [];
+  for(const lem of app.querySelectorAll('.lem')) {
+    const loc = lem.dataset.loc.split(',').map(n => parseInt(n));
+    if((coords.start <= loc[0] && coords.end > loc[0]) ||
+       (coords.start >= loc[0] && coords.start < loc[1])) {
+      lem.querySelector('.rdg-text').classList.add('highlit');
+      ret.push(lem);
+    }
+  }
+  return ret;
+};
+
+const findSelection = root => {
+  const sel = root.getSelection();
+  if(sel.isCollapsed) return false;
+
+  const selrange = sel.getRangeAt(0);
+
+  const target = selrange.startContainer.parentNode.closest('.text-block');
+  if(target === null) return false;
+  const endtarget = selrange.endContainer.parentNode.closest('.text-block');
+  if(endtarget === null) return false;
+
+  if(target !== endtarget) return false;
+
+  return {range: selrange, target: target};
 };
 
 /* take <anchor>s with @xml:id and change them to <anchor>s with @n */
@@ -597,6 +796,7 @@ class ApparatusViewer {
     constructor(root = document) {
       this.uuid = crypto.randomUUID();
       this.state = {
+        root: root,
         scrollTimeout: null,
         switchReadingTimeout: null
       };
@@ -604,7 +804,13 @@ class ApparatusViewer {
       root.addEventListener('mouseover',Events.docMouseover.bind(null,this));
       root.addEventListener('mouseout',Events.docMouseout.bind(null,this));
       root.addEventListener('click',Events.docClick.bind(null,this));
-    
+
+      for(const teitext of root.querySelectorAll('.teitext')) {
+        teitext.addEventListener('mouseup', Events.textMouseup.bind(null,this,teitext));
+        teitext.addEventListener('keyup', Events.textMouseup.bind(null,this,teitext));
+        teitext.addEventListener('mousedown', Events.textMousedown);
+        teitext.addEventListener('keydown', Events.textMousedown);
+      }
       const params = new URLSearchParams(window.location.search);
       if(params.has('negative')) {
         for(const teitext of root.querySelectorAll('.teitext'))

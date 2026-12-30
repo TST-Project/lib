@@ -391,7 +391,7 @@ span.type {
     padding-bottom: 8px !important;
 }
 
-#tooltip {
+#tooltip, #posapp {
     display: block;
     position: fixed;
     background: rgba(17,17,17,0.8);

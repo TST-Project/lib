@@ -208,6 +208,7 @@ q div.lg {
 .alignment-pointer svg {
     stroke: #A85110;
     stroke-width: 10;
+    fill: none;
     width: 1.2rem;
     height: 1rem;
     vertical-align: middle;

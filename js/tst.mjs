@@ -35,9 +35,9 @@ const init = (e,root = document) => {
         else
             _state.mirador = MiradorWrapper.start('viewer',_state.manifest, page);
     }
-    
+
     initRecordContainer(root);
-    
+
     const togglers = root.getElementById('togglers');
     if(togglers) {
       togglers.addEventListener('click',events.toggleClick);
@@ -111,11 +111,11 @@ const initRecordContainer = (root = document) => {
     }
 
 
-    //if(document.querySelector('.app')) { // init in case of editmode
-    const appviewer = new ApparatusViewer(recordcontainer);
-    const transliterator = new Transliterate(recordcontainer);
-    appviewer.setTransliterator(transliterator);
-    //}
+    if(document.querySelector('.app, .teitext.edition')) {
+      const appviewer = new ApparatusViewer(recordcontainer);
+      const transliterator = new Transliterate(recordcontainer);
+      appviewer.setTransliterator(transliterator);
+    }
 
     recordcontainer.addEventListener('click',events.docClick);
 
@@ -213,9 +213,12 @@ const events = {
         if(_state.aViewer) {
           const apointer = e.target.closest('.alignment-pointer');
           if(apointer) {
-              e.preventDefault();
+            e.preventDefault();
+            if(apointer.dataset.hasOwnProperty('edsiglum'))
+              _state.aViewer.show(apointer.href,apointer.dataset);
+            else
               _state.aViewer.show(apointer.href);
-              return;
+            return;
           }
         }
 

@@ -13,12 +13,15 @@
 <xsl:template match="x:text">
     <xsl:variable name="textid">
         <xsl:choose>
-            <xsl:when test="@corresp">
-              <xsl:value-of select="substring-after(@corresp,'#')"/>
-            </xsl:when>
-            <xsl:otherwise>
-              <xsl:apply-templates select="//x:idno[@type='siglum']/node()"/>
-            </xsl:otherwise>
+          <xsl:when test="@corresp">
+            <xsl:value-of select="substring-after(@corresp,'#')"/>
+          </xsl:when>
+          <xsl:when test="/x:TEI/@n">
+            <xsl:value-of select="/x:TEI/@n"/>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:apply-templates select="//x:idno[@type='siglum']/node()"/>
+          </xsl:otherwise>
         </xsl:choose>
     </xsl:variable>
     <xsl:element name="hr">

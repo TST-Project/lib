@@ -13,7 +13,7 @@ const Events = {
             if(!targ || !targ.matches(`${targ.tagName}:hover`)) return; // need tagname; see https://stackoverflow.com/questions/14795099/pure-javascript-to-check-if-something-has-hover-without-setting-on-mouseover-ou
 
             while(targ && targ.hasAttribute('data-anno')) {
-               
+
                 //ignore if apparatus is already on the side
                 if(doc.querySelector('.record.fat') && 
                    targ.classList.contains('app-inline') &&

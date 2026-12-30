@@ -83,21 +83,21 @@ const viewerMouseover = e => {
 
 };
 
-const replaceHeaders = (rootdoc,doc) => {
-    for(const th of doc.querySelectorAll('th')) {
-        const wit = rootdoc.getElementById(th.textContent);
-        if(wit) {
-            const abbr = wit.querySelector('.msid');
-            const abbrcopy = abbr.cloneNode(true);
-            while(th.firstChild) th.firstChild.remove();
-            th.appendChild(abbrcopy);
-        }
+const replaceHeaders = (listWit,doc) => {
+  for(const th of doc.querySelectorAll('th')) {
+    const siglum = th.textContent;
+    const wit = listWit.querySelector(`.witness[data-id="${siglum}"]`);
+    if(wit) {
+        const abbr = wit.querySelector('.msid');
+        const abbrcopy = abbr.cloneNode(true);
+        abbrcopy.dataset.id = siglum;
+        while(th.firstChild) th.firstChild.remove();
+        th.appendChild(abbrcopy);
     }
+  }
 };
 
-const rearrangeWits = (htmldoc, xmldoc) => {
-  const listWit = htmldoc.querySelector('div.listWit');
-  if(!listWit) return;
+const rearrangeWits = (listWit, xmldoc) => {
   const ids = [...listWit.querySelectorAll('.witness')].map(w => w.dataset.id);
   const teiCorpus = xmldoc.querySelector('teiCorpus');
   for(const id of ids) {
@@ -111,26 +111,58 @@ class AlignmentViewer {
     constructor(doc) {
       this.document = doc || document;
     }
-    async show(url) {
+    async show(url,tohighlight) {
       const resp = await fetch(url);
       const xdoc = parseXML(await resp.text());
-      this.showXML(xdoc);
+      this.showXML(xdoc,tohighlight);
     }
-    async showXML(xdoc) {
-      rearrangeWits(this.document,xdoc);
+    async showXML(xdoc,tohighlight) {
+      const listWit = this.document.querySelector('div.listWit');
+      rearrangeWits(listWit,xdoc);
       const xsheet = parseXML(alignmentXSLT);
       const hdoc = await XSLTransform(xsheet, xdoc);
       const blackout = document.createElement('div');
       blackout.id = 'blackout';
       const viewer = document.createElement('div');
       viewer.id='alignment-viewer';
-      replaceHeaders(this.document,hdoc);
+      replaceHeaders(listWit,hdoc);
       viewer.append(hdoc.querySelector('table'));
       blackout.append(viewer);
       const body = this.document.body || this.document;
       body.append(blackout);
       blackout.addEventListener('click',killViewer);
-      viewer.addEventListener('mouseover',viewerMouseover);
+
+      if(tohighlight?.edsiglum !== undefined) {
+        const table = viewer.querySelector('table');
+        const msid = table.querySelector(`.msid[data-id="${tohighlight.edsiglum}"]`);
+        const cells = msid.closest('tr').querySelectorAll('td');
+        let count = 0;
+        let firstn, lastn;
+        const start = parseInt(tohighlight.start);
+        const end = parseInt(tohighlight.end);
+        for(const cell of cells) {
+          const cellstart = count;
+          const cellend = count + cell.textContent.replaceAll(/\s/g,'').length;
+          if(firstn === undefined && (start >= cellstart && start < cellend))
+            firstn = parseInt(cell.dataset.n);
+          if(firstn !== undefined && (end > cellstart && end <= cellend)) {
+            lastn = parseInt(cell.dataset.n);
+            break;
+          }
+          count = cellend;
+        }
+        let firstcell;
+        for(let n=firstn;n<=lastn;n++) {
+          const ns = table.querySelectorAll(`.lemma[data-n="${n}"]`);
+          for(const n of ns) {
+            if(!firstcell) firstcell = n;
+            n.classList.add('highlit');
+          }
+        }
+        firstcell.scrollIntoView({behavior: 'smooth',inline: 'center'});
+      }
+      else
+        viewer.addEventListener('mouseover',viewerMouseover);
     }
 };
 
