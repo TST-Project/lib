@@ -108,11 +108,14 @@ const rearrangeWits = (listWit, xmldoc) => {
 };
 
 class AlignmentViewer {
-    constructor(doc) {
+    constructor(doc,alignmentHandler=undefined) {
       this.document = doc || document;
+      this.alignmentHandler = alignmentHandler;
     }
     async show(url,tohighlight) {
-      const resp = await fetch(url);
+      const resp = this.alignmentHandler ?
+        this.alignmentHandler(url) :
+        await fetch(url);
       const xdoc = parseXML(await resp.text());
       this.showXML(xdoc,tohighlight);
     }

@@ -16,39 +16,38 @@ const _state = Object.seal({
 
 const init = (e,root = document, alignmentHandler = undefined) => {
 
-    if(root === document) _state.aViewer = new AlignmentViewer();
+  _state.aViewer = new AlignmentViewer(root,alignmentHandler);
 
-    const params = new URLSearchParams(window.location.search);
-    // load image viewer if facsimile available
-    const viewer = root.getElementById('viewer');
+  const params = new URLSearchParams(window.location.search);
+  // load image viewer if facsimile available
+  const viewer = root.getElementById('viewer');
 
-    const corresps = params.getAll('corresp');
-    const [facs, scrollel] = checkParams(root,params);
-    if(viewer) {
-        const annotag = root.getElementById('tst-annotations');
-        if(annotag) MiradorWrapper.setAnnotations(JSON.parse(annotag.innerHTML));
+  const corresps = params.getAll('corresp');
+  const [facs, scrollel] = checkParams(root,params);
+  if(viewer) {
+    const annotag = root.getElementById('tst-annotations');
+    if(annotag) MiradorWrapper.setAnnotations(JSON.parse(annotag.innerHTML));
 
-        _state.manifest = viewer.dataset.manifest;
-        const page = facs !== undefined ? facs : viewer.dataset.start;
-        if(_state.mirador)
-            MiradorWrapper.refresh(_state.mirador,_state.manifest, page);
-        else
-            _state.mirador = MiradorWrapper.start('viewer',_state.manifest, page);
-    }
+    _state.manifest = viewer.dataset.manifest;
+    const page = facs !== undefined ? facs : viewer.dataset.start;
+    if(_state.mirador)
+      MiradorWrapper.refresh(_state.mirador,_state.manifest, page);
+    else
+      _state.mirador = MiradorWrapper.start('viewer',_state.manifest, page);
+  }
 
-    initRecordContainer(root, alignmentHandler);
+  initRecordContainer(root, alignmentHandler);
 
-    const togglers = root.getElementById('togglers');
-    if(togglers) {
-      togglers.addEventListener('click',events.toggleClick);
-      fixTogglers(root);
-      if(root === document) window.addEventListener('resize',fixTogglers.bind(null,root));
-    }
-    if(scrollel) scrollTo(scrollel);
+  const togglers = root.getElementById('togglers');
+  if(togglers) {
+    togglers.addEventListener('click',events.toggleClick);
+    fixTogglers(root);
+    if(root === document) window.addEventListener('resize',fixTogglers.bind(null,root));
+  }
+  if(scrollel) scrollTo(scrollel);
 
-    // check for GitHub commit history
-    GitHubFunctions.latestCommits();
-
+  // check for GitHub commit history
+  GitHubFunctions.latestCommits();
 };
 
 const checkParams = (par,params) => {
