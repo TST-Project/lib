@@ -771,7 +771,20 @@ const posAppFromAlignment = async (pointer,coords,edsiglum,listWit,appviewer) =>
   for(const id of idorder)
     if(lemwits.has(id)) reordered.push(id);
 
-  return reordered.map(w => listWit.querySelector(`[data-id="${w}"]`)?.querySelector('.msid').cloneNode(true) || w);
+  return reordered.map(w => {
+    const msid = listWit.querySelector(`[data-id="${w}"]`)?.querySelector('.msid').cloneNode(true);
+    if(msid) {
+      if(w === edsiglum) msid.style.fontWeight = 'bold';
+      return msid;
+    } 
+
+    const span = document.createElement('span');
+    span.className = 'msid';
+    span.lang = 'en';
+    span.append(w);
+    if(w === edsiglum) span.style.fontWeight = 'bold';
+    return span;
+  });
 };
 
 const getPosApp = (lems,edsiglum,listWit) => {
