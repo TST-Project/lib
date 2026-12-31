@@ -14,7 +14,7 @@ const _state = Object.seal({
 });
 
 
-const init = (e,root = document) => {
+const init = (e,root = document, alignments = undefined) => {
 
     if(root === document) _state.aViewer = new AlignmentViewer();
 
@@ -36,7 +36,7 @@ const init = (e,root = document) => {
             _state.mirador = MiradorWrapper.start('viewer',_state.manifest, page);
     }
 
-    initRecordContainer(root);
+    initRecordContainer(root, alignments);
 
     const togglers = root.getElementById('togglers');
     if(togglers) {
@@ -85,7 +85,7 @@ const fixTogglers = (root = document) => {
   }
 };
 
-const initRecordContainer = (root = document) => {
+const initRecordContainer = (root = document, alignments = undefined) => {
     // initialize events for the record text
     const recordcontainer = root.getElementById('recordcontainer');
 
@@ -112,7 +112,7 @@ const initRecordContainer = (root = document) => {
 
 
     if(root.querySelector('.app, .teitext.edition')) {
-      const appviewer = new ApparatusViewer(recordcontainer);
+      const appviewer = new ApparatusViewer(recordcontainer,alignments);
       const transliterator = new Transliterate(recordcontainer);
       appviewer.setTransliterator(transliterator);
     }
