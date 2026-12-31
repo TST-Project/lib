@@ -685,15 +685,18 @@ const Events = {
 
     const appbox = document.createElement('div');
     appbox.id = 'posapp';
+    appbox.append(...posapp);
 
-    const pointerclone = pointer.cloneNode(true);
-    pointerclone.querySelector('svg').setAttribute('style','stroke: white !important');
-    pointerclone.style.marginLeft = '0.5em';
-    pointerclone.dataset.edsiglum = edsiglum;
-    pointerclone.dataset.start = coords.start;
-    pointerclone.dataset.end = coords.end;
+    if(pointer) {
+      const pointerclone = pointer.cloneNode(true);
+      pointerclone.querySelector('svg').setAttribute('style','stroke: white !important');
+      pointerclone.style.marginLeft = '0.5em';
+      pointerclone.dataset.edsiglum = edsiglum;
+      pointerclone.dataset.start = coords.start;
+      pointerclone.dataset.end = coords.end;
+      appbox.appendChild(pointerclone);
+    }
 
-    appbox.append(...posapp, pointerclone);
     root.querySelector('#recordcontainer').appendChild(appbox);
     appbox.animate([{opacity: 0}, {opacity: 1, easing: 'ease-in'}],200);
     appbox.style.top = (selbox.top - appbox.clientHeight - 5) + 'px';
