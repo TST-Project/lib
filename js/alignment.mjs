@@ -114,7 +114,7 @@ class AlignmentViewer {
     }
     async show(url,tohighlight) {
       const resp = this.alignmentHandler ?
-        this.alignmentHandler(url) :
+        await this.alignmentHandler(url) :
         await fetch(url);
       const xdoc = parseXML(await resp.text());
       this.showXML(xdoc,tohighlight);
