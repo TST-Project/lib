@@ -702,7 +702,7 @@ const Events = {
 };
 
 const posAppFromAlignment = async (pointer,coords,edsiglum,listWit,appviewer) => {
-  const xml = await getXML(pointer,appviewer.alignments);
+  const xml = await getXML(pointer,appviewer.alignmentHandler);
   const table = findTable(xml,edsiglum);
 
   const cells = table.querySelectorAll('w');
@@ -849,83 +849,7 @@ const selectVariantsFromCoords = (coords, app) => {
   }
   return ret;
 }
-/*
-const selectVariantsFromCoords = async (coords, app, edsiglum, appviewer) => {
-  const ret = [];
-  const stubs = [];
-  for(const lem of app.querySelectorAll('.lem')) {
-    const loc = lem.dataset.loc.split(',').map(n => parseInt(n));
-    if((coords.start <= loc[0] && coords.end > loc[0]) ||
-       (coords.start >= loc[0] && coords.start < loc[1])) {
-      lem.querySelector('.rdg-text').classList.add('highlit');
-      // selection starts in the middle of a lemma
-      if(coords.start > loc[0])
-        stubs.push({lem: lem, start: coords.start, end: loc[1]});
-      // selection ends in the middle of a lemma
-      else if(coords.end < loc[1]) 
-        stubs.push({lem: lem, start: loc[0], end: coords.end});
-      else
-        ret.push(lem);
-    }
-  }
 
-  if(stubs.length === 0)
-    return ret;
-
-  const pointer = app.querySelector('.alignment-pointer');
-  if(!pointer) {
-    for(const stub of stubs) ret.push(stub.lem);
-    return ret;
-  }
-
-  const xml = await getXML(pointer,appviewer.alignments);
-  if(!xml) {
-    for(const stub of stubs) ret.push(stub.lem);
-    return ret;
-  }
-
-  const table = findTable(xml,edsiglum);
-  if(!table) {
-    for(const stub of stubs) ret.push(stub.lem);
-    return ret;
-  }
-
-  const cells = table.querySelectorAll('w');
-  stubloop: for(const stub of stubs) {
-    let count = 0;
-    let firstn, lastn;
-    for(const cell of cells) {
-      const cellstart = count;
-      const cellend = count + cell.textContent.replaceAll(/\s/g,'').length;
-      if(firstn === undefined && (stub.start >= cellstart && stub.start < cellend))
-        firstn = parseInt(cell.getAttribute('n'));
-      if(firstn !== undefined && (stub.end > cellstart && stub.end <= cellend)) {
-        lastn = parseInt(cell.getAttribute('n'));
-        break;
-      }
-      count = cellend;
-    }
-
-    const msids = [...stub.lem.closest('.app').querySelectorAll('.rdgs > .rdg')].map(rdg => rdg.querySelector('.msid').dataset.id);
-    const othertables = msids.map(id => findTable(xml,id));
-
-    for(let n=firstn;n<=lastn;n++) {
-      const lemmacell = table.querySelector(`w[n="${n}"]`);
-      const lemma = lemmacell.getAttribute('lemma') || lemmacell.textContent; 
-      for(const othertable of othertables) {
-        const varcell = othertable.querySelector(`w[n="${n}"]`);
-        const varrdg = varcell.getAttribute('lemma') || varcell.textContent; 
-        if(varrdg !== lemma) {
-          ret.push(stub.lem);
-          continue stubloop;
-        }
-      }
-    }
-    //TODO: no variants, add msids to posapp for this lem
-  }
-  return ret;
-};
-*/
 const findTable = (xml,siglum) => {  
   const firsttry = xml.querySelector(`TEI[n="${siglum}"]`);
   if(firsttry) return firsttry;
@@ -940,28 +864,13 @@ const findTable = (xml,siglum) => {
   return undefined;
 };
 
-const getXML = async (pointer, alignmentsmap) => {
-  if(!alignmentsmap) {
-    const resp = await fetch(pointer.href);
-    if(!resp.ok) return undefined;
-
-    return parseXML(await resp.text());
-  }
-  const path = (new URL(pointer.href,'http://localhost')).pathname.replace(/^\//,'');
-  const sorted = [...alignmentsmap].toSorted((a,b) => b[0].length - a[0].length);
-  let handle;
-  for(const a of sorted) {
-    if(path.endsWith(a[0])) {
-      handle = a[1].handle;
-      break;
-    }
-  }
-  if(!handle) return undefined;
-
-  const file = await handle.getFile();
-  if(!file)  return undefined;
-
-  return parseXML(await file.text());
+const getXML = async (pointer, alignmentHandler) => {
+  const resp = alignmentHandler ? 
+    await alignmentHandler(pointer.href) : 
+    await fetch(pointer.href);
+  if(!resp) return undefined;
+  if(resp.hasOwnProperty('ok') && !resp.ok) return undefined;
+  return parseXML(await resp.text());
 };
 
 const findSelection = root => {
@@ -1002,14 +911,14 @@ const renumberNotes = (root = document) => {
 };
 
 class ApparatusViewer {
-  constructor(root = document, alignments = undefined) {
+  constructor(root = document, alignmentHandler = undefined) {
     this.uuid = crypto.randomUUID();
     this.state = {
       root: root,
       scrollTimeout: null,
       switchReadingTimeout: null
     };
-    if(alignments !== undefined) this.alignments = alignments;
+    if(alignmentHandler !== undefined) this.alignmentHandler = alignmentHandler;
 
     root.addEventListener('mouseover',Events.docMouseover.bind(null,this));
     root.addEventListener('mouseout',Events.docMouseout.bind(null,this));
