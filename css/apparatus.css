@@ -267,6 +267,17 @@ q div.lg {
 #alignment-viewer article {
   padding: 0;
 }
+#alignment-viewer article > * {
+  position: relative;
+}
+#alignment-viewer .tree-div {
+  position: absolute;
+  white-space: nowrap;
+}
+#alignment-viewer .tree-lemma {
+  margin-left: 0.5rem;
+}
+
 #alignment-viewer table {
     border-collapse: collapse;
 }
