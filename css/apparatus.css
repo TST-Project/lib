@@ -236,7 +236,7 @@ q div.lg {
     max-height: 90vh;
     overflow: auto;
     background-color: #fffff8;
-    padding: 10px 10px 10px 0;
+    padding: 0 0.2rem 0.2rem 0;
     font-size: 1.1rem;
 }
 
@@ -246,6 +246,11 @@ q div.lg {
   gap: 0.2rem;
   position: sticky;
   left: 0;
+  top: 0;
+  z-index: 10
+  background: inherit;
+  width: 100%;
+  padding: 0.2rem; /* width: 100% and padding-right: 10px = #alignmentviewer's width */
 }
 #alignment-viewer nav > div {
   padding: 0.3rem 0.3rem 0 0.3rem;
