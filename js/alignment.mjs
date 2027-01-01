@@ -133,7 +133,7 @@ const switchTabs = (viewer,trees,e) => {
     if(child.dataset.tab !== 'alignment') {
       if(child.querySelector('svg')) continue;
       const str = trees.get(child.dataset.tab);
-      new Smits.PhyloCanvas({nexml: str, fileSource: false},child.id,600,600); 
+      new Smits.PhyloCanvas({nexml: str, fileSource: false},child,600,600); 
     }
   }
 };
@@ -167,7 +167,7 @@ class AlignmentViewer {
       const hdoc = await XSLTransform(xsheet, xdoc);
 
       replaceHeaders(listWit,hdoc);
-      const table = this.document.adoptNode(hdoc.querySelector('table'));
+      const table = document.adoptNode(hdoc.querySelector('table'));
       table.dataset.tab = 'alignment';
       article.appendChild(table);
       blackout.append(viewer);
@@ -223,7 +223,6 @@ class AlignmentViewer {
           nav.appendChild(treetab);
           const treearticle = document.createElement('div');
           treearticle.dataset.tab = label;
-          treearticle.id = crypto.randomUUID();
           treearticle.className = 'hidden';
           article.appendChild(treearticle);
         }
@@ -239,7 +238,6 @@ class AlignmentViewer {
         const treelist = this.document.querySelectorAll('.listRelation.trees .relation');
         for(const tree of treelist) {
           const res = await fetch(tree.dataset.source);
-          console.log(res);
           if(res.ok) ret.set(tree.dataset.name, await res.text());
         }
         return ret;
