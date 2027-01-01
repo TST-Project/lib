@@ -261,6 +261,7 @@ q div.lg {
 #alignment-viewer nav > div:not(.selected):hover {
   background: rgba(255,255,128,1);
   border: 1px solid rgba(0,0,0,0.3);
+  box-sizing: border-box;
   border-bottom: none;
 }
 #alignment-viewer article {
