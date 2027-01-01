@@ -681,10 +681,21 @@ var __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;!(__WEBPACK_AMD_
             i.title = "Rapha\xebl Colour Picker";
             i.style.display = "none";
             g.doc.body.appendChild(i);
-        */
             toHex = cacher(function (color) {
                 i.style.color = color;
                 return g.doc.defaultView.getComputedStyle(i, E).getPropertyValue("color");
+            });
+        */
+            const bod = document.createElement('span');
+            // from https://stackoverflow.com/questions/1740700/how-to-get-hex-color-value-rather-than-rgb-value
+            const rgba2hex = (rgba) => `#${rgba.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*(\d+\.{0,1}\d*))?\)$/).slice(1).map((n, i) => (i === 3 ? Math.round(parseFloat(n) * 255) : parseFloat(n)).toString(16).padStart(2, '0').replace('NaN', '')).join('')}`
+            toHex = cacher(function (color) {
+                try {
+                    bod.style.color = Str(color).replace(trim, E);
+                    return rgba2hex(bod.style.color);
+                } catch(e) {
+                    return "none";
+                }
             });
         }
         return toHex(color);
