@@ -14,9 +14,9 @@ const _state = Object.seal({
 });
 
 
-const init = (e,root = document, alignmentHandler = undefined) => {
+const init = (e,root = document, alignmentHandler = undefined, treeHandler = undefined) => {
 
-  _state.aViewer = new AlignmentViewer(root,alignmentHandler);
+  _state.aViewer = new AlignmentViewer(root,alignmentHandler, treeHandler);
 
   const params = new URLSearchParams(window.location.search);
   // load image viewer if facsimile available
