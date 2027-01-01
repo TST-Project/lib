@@ -237,7 +237,11 @@ class AlignmentViewer {
         if(child.querySelector('svg')) continue;
         const str = trees.get(child.dataset.tab);
         Smits.PhyloCanvas.Render.Style.line.stroke = 'rgb(162,164,170)';
-        new Smits.PhyloCanvas({nexml: str, fileSource: false},child,600,600); 
+        new Smits.PhyloCanvas(
+          {nexml: str, fileSource: false},
+          child,
+          window.innerWidth*.8,window.innerHeight*.8
+        ); 
         this.replaceLabels(child.querySelector('svg'));
       }
     }
