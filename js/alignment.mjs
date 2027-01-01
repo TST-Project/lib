@@ -240,7 +240,7 @@ class AlignmentViewer {
         new Smits.PhyloCanvas(
           {nexml: str, fileSource: false},
           child,
-          window.innerWidth*.8,window.innerHeight*.8
+          window.innerWidth*.6,window.innerHeight*.8
         ); 
         this.replaceLabels(child.querySelector('svg'));
       }
