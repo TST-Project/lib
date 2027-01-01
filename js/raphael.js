@@ -681,11 +681,11 @@ var __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;!(__WEBPACK_AMD_
             i.title = "Rapha\xebl Colour Picker";
             i.style.display = "none";
             g.doc.body.appendChild(i);
+        */
             toHex = cacher(function (color) {
                 i.style.color = color;
                 return g.doc.defaultView.getComputedStyle(i, E).getPropertyValue("color");
             });
-        */
         }
         return toHex(color);
     },
