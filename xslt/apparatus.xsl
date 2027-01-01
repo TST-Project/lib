@@ -163,6 +163,21 @@
     <xsl:apply-templates/>
   </xsl:element>
 </xsl:template>
+<xsl:template match="x:listRelation[@type='trees']">
+  <xsl:element name="div">
+    <xsl:attribute name="class">listRelation trees</xsl:attribute>
+    <xsl:apply-templates/>
+  </xsl:element>
+</xsl:template>
+<xsl:template match="x:relation">
+    <xsl:element name="div">
+      <xsl:attribute name="class">relation</xsl:attribute>
+      <xsl:attribute name="data-name"><xsl:value-of select="@name"/></xsl:attribute>
+      <xsl:attribute name="data-source"><xsl:value-of select="@source"/></xsl:attribute>
+      <xsl:apply-templates/>
+    </xsl:element>
+</xsl:template>
+
 <xsl:template match="x:witness">
   <xsl:element name="div">
     <xsl:attribute name="class">witness</xsl:attribute>

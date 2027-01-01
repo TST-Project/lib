@@ -19,7 +19,13 @@
 </xsl:template>
 
 <xsl:template match="x:facsimile"/>
-<xsl:template match="x:xenoData"/>
+
+<xsl:template match="x:xenoData">
+  <xsl:element name="div">
+    <xsl:attribute name="class">xenoData</xsl:attribute>
+    <xsl:copy-of select="node()"/>
+  </xsl:element>
+</xsl:template>
 
 <xsl:template match="x:titleStmt/x:title">
   <xsl:choose>

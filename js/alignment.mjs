@@ -1,4 +1,7 @@
 import { parseXML, XSLTransform } from './utils.mjs';
+import Smits from './jsphylosvg-custom.mjs';
+
+Smits.PhyloCanvas.Render.Style.line.stroke = 'rgb(162,164,170)';
 
 const alignmentXSLT = `<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:x="http://www.tei-c.org/ns/1.0" exclude-result-prefixes="x">
 <xsl:output method="html"/>
@@ -107,10 +110,39 @@ const rearrangeWits = (listWit, xmldoc) => {
   }
 };
 
+const switchTabs = (viewer,trees,e) => {
+  const par = e.target.closest('div');
+  if(par.classList.contains('.selected')) return;
+  if(!par.dataset.hasOwnProperty('tab')) return;
+
+  for(const child of par.closest('nav').children) {
+    if(child.dataset.tab === par.dataset.tab)
+      child.classList.add('selected');
+    else
+      child.classList.remove('selected');
+  }
+
+  for(const child of viewer.querySelector('article').children) {
+    if(child.dataset.tab !== par.dataset.tab) {
+      child.classList.add('hidden');
+      continue;
+    }
+
+    child.classList.remove('hidden');
+
+    if(child.dataset.tab !== 'alignment') {
+      if(child.querySelector('svg')) continue;
+      const str = trees.get(child.dataset.tab);
+      new Smits.PhyloCanvas({nexml: str, fileSource: false},child.id,600,600); 
+    }
+  }
+};
+
 class AlignmentViewer {
-    constructor(doc,alignmentHandler=undefined) {
+    constructor(doc,alignmentHandler=undefined,treeHandler=undefined) {
       this.document = doc || document;
       this.alignmentHandler = alignmentHandler;
+      this.treeHandler = treeHandler;
     }
     async show(url,tohighlight) {
       const resp = this.alignmentHandler ?
@@ -120,23 +152,30 @@ class AlignmentViewer {
       this.showXML(xdoc,tohighlight);
     }
     async showXML(xdoc,tohighlight) {
-      const listWit = this.document.querySelector('div.listWit');
-      rearrangeWits(listWit,xdoc);
-      const xsheet = parseXML(alignmentXSLT);
-      const hdoc = await XSLTransform(xsheet, xdoc);
       const blackout = document.createElement('div');
       blackout.id = 'blackout';
       const viewer = document.createElement('div');
       viewer.id='alignment-viewer';
+
+      const article = document.createElement('article');
+      viewer.appendChild(article);
+      await this.makeTabs(viewer);
+
+      const listWit = this.document.querySelector('div.listWit');
+      rearrangeWits(listWit,xdoc);
+      const xsheet = parseXML(alignmentXSLT);
+      const hdoc = await XSLTransform(xsheet, xdoc);
+
       replaceHeaders(listWit,hdoc);
-      viewer.append(hdoc.querySelector('table'));
+      const table = this.document.adoptNode(hdoc.querySelector('table'));
+      table.dataset.tab = 'alignment';
+      article.appendChild(table);
       blackout.append(viewer);
       const body = this.document.body || this.document;
       body.append(blackout);
       blackout.addEventListener('click',killViewer);
 
       if(tohighlight?.edsiglum !== undefined) {
-        const table = viewer.querySelector('table');
         const msid = table.querySelector(`.msid[data-id="${tohighlight.edsiglum}"]`);
         const cells = msid.closest('tr').querySelectorAll('td');
         let count = 0;
@@ -165,7 +204,46 @@ class AlignmentViewer {
         firstcell.scrollIntoView({behavior: 'smooth',inline: 'center'});
       }
       else
-        viewer.addEventListener('mouseover',viewerMouseover);
+        table.addEventListener('mouseover',viewerMouseover);
+    }
+    async makeTabs(viewer) {
+      const trees = await this.getTrees();
+      const article = viewer.firstChild;
+      if(trees.size > 0) {
+        const nav = document.createElement('nav');
+        const aligntab = document.createElement('div');
+        aligntab.append('Alignment');
+        aligntab.dataset.tab = 'alignment';
+        aligntab.className = 'selected';
+        nav.appendChild(aligntab);
+        for(const label of trees.keys()) {
+          const treetab = document.createElement('div');
+          treetab.append(label);
+          treetab.dataset.tab = label;
+          nav.appendChild(treetab);
+          const treearticle = document.createElement('div');
+          treearticle.dataset.tab = label;
+          treearticle.id = crypto.randomUUID();
+          treearticle.className = 'hidden';
+          article.appendChild(treearticle);
+        }
+        viewer.insertBefore(nav,article);
+        nav.addEventListener('click',switchTabs.bind(null,viewer,trees));
+      }
+    }
+    async getTrees() {
+      if(this.treeHandler)
+        return this.treeHandler();
+      else {
+        const ret = new Map();
+        const treelist = this.document.querySelectorAll('.listRelation.trees .relation');
+        for(const tree of treelist) {
+          const res = await fetch(tree.dataset.source);
+          console.log(res);
+          if(res.ok) ret.set(tree.dataset.name, await res.text());
+        }
+        return ret;
+      }
     }
 };
 

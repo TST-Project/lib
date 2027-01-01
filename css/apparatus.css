@@ -201,7 +201,7 @@ q div.lg {
   line-height: inherit;
 }
 
-.listWit {
+.listWit, .listRelation {
     display: none;
 }
 
@@ -240,6 +240,32 @@ q div.lg {
     font-size: 1.1rem;
 }
 
+#alignment-viewer nav {
+  display: flex;
+  flex-direction: row;
+  gap: 0.2rem;
+}
+#alignment-viewer nav > div {
+  padding: 0.3rem 0.3rem 0 0.3rem;
+  border-radius: 0.3rem 0.3rem 0 0;
+}
+#alignment-viewer nav > div.selected {
+  border: 1px solid black;
+  border-bottom: none;
+  cursor: default;
+}
+#alignment-viewer nav > div:not(.selected) {
+  background: rgba(0,0,0,0.3);
+  cursor: pointer;
+}
+#alignment-viewer nav > div:not(.selected):hover {
+  background: rgba(255,255,128,1);
+  border: 1px solid rgba(0,0,0,0.3);
+  border-bottom: none;
+}
+#alignment-viewer article {
+  padding: 0;
+}
 #alignment-viewer table {
     border-collapse: collapse;
 }
