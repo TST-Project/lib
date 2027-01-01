@@ -255,7 +255,7 @@ q div.lg {
   cursor: default;
 }
 #alignment-viewer nav > div:not(.selected) {
-  background: rgba(0,0,0,0.3);
+  background: rgba(0,0,0,0.1);
   cursor: pointer;
 }
 #alignment-viewer nav > div:not(.selected):hover {
