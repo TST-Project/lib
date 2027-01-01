@@ -275,7 +275,8 @@ class AlignmentViewer {
         }) : 
         undefined;
       const normal = row ? ' data-normal="' + content.map(c => c.normal).join('') + '"' : '';
-      const text = row ? content.map(c => c.text).join('') : '';
+      let text = row ? content.map(c => c.text).join('') : '';
+      if(row && text === '') text = '<span class="gapblock"></span>';
       newEl.innerHTML = `<span class="msid">${label}</span><span class="tree-lemma"${normal}>${text}</span>`
 
       svg.parentNode.appendChild(newEl);
