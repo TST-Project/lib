@@ -1,8 +1,6 @@
 import { parseXML, XSLTransform } from './utils.mjs';
 import Smits from './jsphylosvg-custom.mjs';
 
-Smits.PhyloCanvas.Render.Style.line.stroke = 'rgb(162,164,170)';
-
 const alignmentXSLT = `<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:x="http://www.tei-c.org/ns/1.0" exclude-result-prefixes="x">
 <xsl:output method="html"/>
 <xsl:template match="x:teiCorpus">
@@ -238,6 +236,7 @@ class AlignmentViewer {
       if(child.dataset.tab !== 'alignment') {
         if(child.querySelector('svg')) continue;
         const str = trees.get(child.dataset.tab);
+        Smits.PhyloCanvas.Render.Style.line.stroke = 'rgb(162,164,170)';
         new Smits.PhyloCanvas({nexml: str, fileSource: false},child,600,600); 
         this.replaceLabels(child.querySelector('svg'));
       }
