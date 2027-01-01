@@ -676,6 +676,7 @@ var __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;!(__WEBPACK_AMD_
                 }
             });
         } else {
+        /* TODO: deal with this
             var i = g.doc.createElement("i");
             i.title = "Rapha\xebl Colour Picker";
             i.style.display = "none";
@@ -684,6 +685,7 @@ var __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;!(__WEBPACK_AMD_
                 i.style.color = color;
                 return g.doc.defaultView.getComputedStyle(i, E).getPropertyValue("color");
             });
+        */
         }
         return toHex(color);
     },
