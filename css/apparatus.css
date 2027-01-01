@@ -244,6 +244,8 @@ q div.lg {
   display: flex;
   flex-direction: row;
   gap: 0.2rem;
+  position: sticky;
+  left: 0;
 }
 #alignment-viewer nav > div {
   padding: 0.3rem 0.3rem 0 0.3rem;
