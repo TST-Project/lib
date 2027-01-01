@@ -284,7 +284,12 @@ q div.lg {
 #alignment-viewer .tree-lemma {
   margin-left: 0.5rem;
 }
-
+#alignment-viewer .gapblock {
+  display: inline-block;
+  width: 1ch;
+  height: 1cap;
+  background: rgba(0,0,0,0.3);
+}
 #alignment-viewer table {
     border-collapse: collapse;
 }
