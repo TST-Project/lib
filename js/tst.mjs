@@ -110,9 +110,9 @@ const initRecordContainer = (root = document, alignmentHandler = undefined) => {
     }
 
 
+    const transliterator = new Transliterate(recordcontainer);
     if(root.querySelector('.app, .teitext.edition')) {
       const appviewer = new ApparatusViewer(recordcontainer,alignmentHandler);
-      const transliterator = new Transliterate(recordcontainer);
       appviewer.setTransliterator(transliterator);
     }
 
